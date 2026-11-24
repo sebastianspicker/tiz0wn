@@ -20,6 +20,10 @@ _Claude was used to polish and proof-read the code and documentation of this rep
 - **2026-11-14** — the coverage matrix gained a seventh build, TU8079
   `GU55TU8079UXZG` ([#5](https://github.com/sebastianspicker/tiz0wn/issues/5)),
   and the applied debloat state was reconciled below.
+- **2026-11-24** — the coverage matrix gained an eighth build, TU7020
+  `UN58TU7020GXZD` ([#7](https://github.com/sebastianspicker/tiz0wn/issues/7)),
+  and the TU7000 carrier was confirmed the same 776-byte script
+  ([#3](https://github.com/sebastianspicker/tiz0wn/issues/3)).
 
 Operating detail: [`docs/current-state-2026-11-04.md`](docs/current-state-2026-11-04.md)
 for root, app route and access paths; the applied debloat state is in
@@ -191,10 +195,10 @@ transfer, but the 776-byte carrier is byte-identical wherever it has been
 checked, which is what makes the comparison meaningful. These rows are the
 working state of issue #1's *Q-Series Coverage & Affected-Version Matrix*
 milestone: confirmed roots per exact build, not a claimed affected range. The
-last three rows are not Q series: owners of a TU8500, a TU7000 and a TU8079
-reported the same Remote PC/CIFS route on their own sets. The TU7000 report does
-not say whether its profile script is the same 776-byte carrier; the TU8079
-report identifies it. The TU8079 operator is the reporter's local signed-command
+last four rows are not Q series: owners of a TU8500, a TU7000, a TU8079 and a
+TU7020 reported the same Remote PC/CIFS route on their own sets. The TU7000,
+TU8079 and TU7020 reports all identify the profile script as the same 776-byte
+carrier. The TU8079 operator is the reporter's local signed-command
 channel, not this repo's chain, and its live rollback and OTA behaviour are
 untested.
 
@@ -205,8 +209,9 @@ untested.
 | Q70T `QN65Q70TAFXZA`, `T-NKMAKUC-2743.0` | exFAT USB kernel LPE after the SDB foothold | p19 byte `1612972032` (512-block `3150336`) | two power cycles; dropbear root SSH |
 | Q74T `QE55Q74TATXZT`, `T-NKMDEUC-2743.0` (Tizen 5.5) | Remote PC/CIFS, via the [vetro remote-pc prototype](https://github.com/andrearicci93/vetro) | derived from its own image | persistence and the agent's loopback channel after the two fixes below |
 | TU8500 `UA50TU8500SXNZ`, `T-NKLUABC-2743.0` (NikeL, Tizen 5.5) | Remote PC/CIFS credential sink ([#1](https://github.com/sebastianspicker/tiz0wn/issues/1)) | derived from its own image with `carrier.py locate`: same carrier bytes as the Q60T, different offset | a cold boot with the lab host off |
-| TU7000 `UE43TU7000KXXU`, `T-KTSU2DEUC-2743.0` (KantSu2, Tizen 5.5) | Remote PC/CIFS, locally adapted ([#3](https://github.com/sebastianspicker/tiz0wn/issues/3)) | profile-script patch from its own image, vendor bytes checked before the write | three unplugged cold boots, UEP left armed |
+| TU7000 `UE43TU7000KXXU`, `T-KTSU2DEUC-2743.0` (KantSu2, Tizen 5.5) | Remote PC/CIFS, locally adapted ([#3](https://github.com/sebastianspicker/tiz0wn/issues/3)) | profile-script patch from its own image, vendor bytes checked before the write; same 776-byte carrier | three unplugged cold boots, UEP left armed |
 | TU8079 `GU55TU8079UXZG`, `T-NKLDEUC-2743.0` (NikeL, Tizen 5.5) | Remote PC/CIFS credential sink, locally adapted ([#5](https://github.com/sebastianspicker/tiz0wn/issues/5)) | derived and hash-validated from its own live image; same 776-byte carrier; offset withheld | at least two cold/reboot checks with changed boot IDs and fresh signed UID-0 commands; UEP left enabled; no root-login change |
+| TU7020 `UN58TU7020GXZD`, `T-KTSU2UABC-2743.0` (KantSu2, Tizen 5.5) | Remote PC/CIFS, locally adapted ([#7](https://github.com/sebastianspicker/tiz0wn/issues/7)) | from its own image with `carrier.py locate`; same 776-byte carrier (`effe97f8…25e33c`); offset withheld | many unplugged cold boots; UEP left enabled; no root-login change |
 
 Build identifiers above are the strings the reports used. The firmer identifier
 is the `REL`/build stamp where recorded: Q60T `T-NKLDEUC-REL-202607022001`, Q90T
@@ -215,8 +220,9 @@ is the `REL`/build stamp where recorded: Q60T `T-NKLDEUC-REL-202607022001`, Q90T
 welcome through the
 [compatibility report form](https://github.com/sebastianspicker/tiz0wn/issues/new?template=compatibility-report.yml).
 Further exact-build reports came from [Greminn](https://github.com/Greminn)
-(TU8500), [Curtisg890](https://github.com/Curtisg890) (TU7000) and
-[osmosBe](https://github.com/osmosBe) (TU8079); each row links its report.
+(TU8500), [Curtisg890](https://github.com/Curtisg890) (TU7000),
+[osmosBe](https://github.com/osmosBe) (TU8079) and
+[ricardo-rp](https://github.com/ricardo-rp) (TU7020); each row links its report.
 
 The USB routes work on a set with no network path and no Developer Mode. This
 route works with no stick, no kernel primitive and no image, but needs the

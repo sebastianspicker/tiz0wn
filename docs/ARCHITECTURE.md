@@ -40,7 +40,7 @@ flowchart LR
     cifs["Remote PC / CIFS sink<br/>root bash -c"]
     rootfs[("mmcblk0p19<br/>profile.d carrier")]
     boot["boot hook<br/>once per boot"]
-    agent["agent<br/>cmd/in -> cmd/out"]
+    agent["agent<br/>cmd/in -> cmd/run -> cmd/out"]
   end
   operator -->|run offline, then one password| builder
   builder -->|build-run| delivery
@@ -200,7 +200,7 @@ Ordered the way a newcomer should read it.
 | [exploits/tiz0wn-root/builder/accounts.py](../exploits/tiz0wn-root/builder/accounts.py) | The `sdk`/`shadow` same-length window patch and its gates |
 | [exploits/tiz0wn-root/payload/setup.sh](../exploits/tiz0wn-root/payload/setup.sh) | On-device installer: fetch, hash-gate, backup, write, verify, install |
 | [exploits/tiz0wn-root/payload/boot](../exploits/tiz0wn-root/payload/boot) | Boot hook: run-once, self-heal, start the agent |
-| [exploits/tiz0wn-root/payload/agent](../exploits/tiz0wn-root/payload/agent) | On-demand root channel: `cmd/in` → run by content → `cmd/out` |
+| [exploits/tiz0wn-root/payload/agent](../exploits/tiz0wn-root/payload/agent) | On-demand root channel: `cmd/in` → claim into `cmd/run` → run by content → `cmd/out`; leftover `cmd/run` jobs are quarantined at startup, never replayed |
 | [exploits/tiz0wn-root/payload/](../exploits/tiz0wn-root/payload/) | `probe`, `rollback`, `restore`, `rootlogin`, `smack-allow`, `status`, `uninstall` |
 | [exploits/tiz0wn-root/live/](../exploits/tiz0wn-root/live/) | Session tooling: `q.sh`, `job.sh`, `listen.py`, `sink.py` |
 | [exploits/tiz0wn-root/tests/](../exploits/tiz0wn-root/tests/) | Offline contracts for the builder, payload, carrier and accounts |
