@@ -23,7 +23,11 @@ _Claude was used to polish and proof-read the code and documentation of this rep
 - **2026-11-24** — the coverage matrix gained an eighth build, TU7020
   `UN58TU7020GXZD` ([#7](https://github.com/sebastianspicker/tiz0wn/issues/7)),
   and the TU7000 carrier was confirmed the same 776-byte script
-  ([#3](https://github.com/sebastianspicker/tiz0wn/issues/3)).
+  ([#3](https://github.com/sebastianspicker/tiz0wn/issues/3)). The root command
+  agent now claims a job into `cmd/run` before running it and quarantines any
+  leftover at startup, so a job that reboots the set or kills the agent can no
+  longer replay on every boot (crash report by cfloinc in
+  [#1](https://github.com/sebastianspicker/tiz0wn/issues/1)).
 
 Operating detail: [`docs/current-state-2026-11-04.md`](docs/current-state-2026-11-04.md)
 for root, app route and access paths; the applied debloat state is in
@@ -223,6 +227,21 @@ Further exact-build reports came from [Greminn](https://github.com/Greminn)
 (TU8500), [Curtisg890](https://github.com/Curtisg890) (TU7000),
 [osmosBe](https://github.com/osmosBe) (TU8079) and
 [ricardo-rp](https://github.com/ricardo-rp) (TU7020); each row links its report.
+
+Your build is not in the table? Then nothing here has been verified on it:
+treat it as an unsupported research port, even when the model name or another
+region's build of the same model is listed. Two read-only checks come first,
+and neither writes anything to the set:
+
+- Pull your set's own firmware image, run `carrier.py locate` on it and compare
+  the hash of `/etc/profile.d/bash_prompt_custom.sh` with the pinned 776-byte
+  carrier (`effe97f8…25e33c`). A match means the persistence carrier is the
+  same; the offset still has to come from your own image, because offsets never
+  transfer between images.
+- Confirm that Remote PC with shared folders exists and is reachable on your
+  build. It is the whole entry route; without it there is no CIFS foothold.
+
+A read-only result is welcome through the same form.
 
 The USB routes work on a set with no network path and no Developer Mode. This
 route works with no stick, no kernel primitive and no image, but needs the
