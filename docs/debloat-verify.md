@@ -1,40 +1,49 @@
 # Q60T debloat verification and rollback sheet
 
 For the owned `GQ55Q60TGUXZG` on `T-NKLDEUC-2743.0`. This is an **offline run
-sheet**, not a report of a TV run. The package IDs and units come from the
-[T-44 inventory](debloat-q60t.md), the marker limit from
-[T-46](debloat-markers.md), the six switch names from
-[T-47](debloat-quick-settings.md), and the commands from `pkgstate`,
-`quickstate`, and `hostsfilter`. The base image does not include the TV's live
-`/opt` registry. Stop a group if its live ID, unit, or setting does not match.
-Keep a recovery channel available; change one group at a time. The group cards
-below use reversible flag changes. Package removal is a separate destructive
-action described next.
+sheet**, not a report of a TV run. The sources:
+
+- package IDs and units: the [T-44 inventory](debloat-q60t.md)
+- marker limit: [T-46](debloat-markers.md)
+- the six switch names: [T-47](debloat-quick-settings.md)
+- commands: `pkgstate`, `quickstate`, and `hostsfilter`
+
+The base image does not include the TV's live `/opt` registry. Stop a group if
+its live ID, unit, or setting does not match. Keep a recovery channel available;
+change one group at a time. The group cards below use reversible flag changes.
+Package removal is a separate destructive action described next.
 
 ## Package removal
 
 `pkgstate plan remove PKG` (or `plan remove --file IDS.txt`) checks the package
 list and global app registry without writing. It reports `package`, `apps`,
 `type`, `system`, `removable`, a `decision=ready|REFUSE reason=…`, and for a
-ready package the exact `pkgcmd -u -n PKG --global` command. A package must have
-exactly one matching `pkgcmd -l` row and at least one valid app ID with a known
-global `app_disable` value. Absent, ambiguous, protected and unreadable packages
-are refused. A `system apps` row is refused with `preload/system package` unless
-`--force` is supplied to `remove` or `plan remove`; `--force` is invalid for
-flag actions. The `removable` field is reported from the row, not proof of a
-working reinstall path.
+ready package the exact `pkgcmd -u -n PKG --global` command.
+
+A package must have exactly one matching `pkgcmd -l` row and at least one valid
+app ID with a known global `app_disable` value. Absent, ambiguous, protected and
+unreadable packages are refused. A `system apps` row is refused with
+`preload/system package` unless `--force` is supplied to `remove` or
+`plan remove`; `--force` is invalid for flag actions. The `removable` field is
+reported from the row, not proof of a working reinstall path.
 
 `pkgstate remove PKG` and `pkgstate remove --file IDS.txt` preflight before
 uninstall. The file form checks every package before the first uninstall, then
-rechecks each immediately before its own removal. Each attempt first appends a
-`snapshot` JSONL line containing `id`, the verbatim `pkgcmd_row`, and an `apps`
-array of every `{app_id, app_disable}` from the global registry, plus `utc`.
-Only after that line is written does it call `pkgcmd -u -n PKG --global`.
-It re-reads `pkgcmd -l` for absence and appends a separate `remove` line with
-`id`, `action`, `rc`, and `utc`. A successful command with a still-present row
-is recorded as failure. The snapshot is evidence of prior state, not a package
-archive; removal is not reversible through `pkgstate enable`, and a file batch
-does not roll back earlier removals if a later one fails.
+rechecks each immediately before its own removal.
+
+Each attempt:
+
+1. Appends a `snapshot` JSONL line containing `id`, the verbatim `pkgcmd_row`,
+   and an `apps` array of every `{app_id, app_disable}` from the global
+   registry, plus `utc`.
+2. Only after that line is written, calls `pkgcmd -u -n PKG --global`.
+3. Re-reads `pkgcmd -l` for absence and appends a separate `remove` line with
+   `id`, `action`, `rc`, and `utc`. A successful command with a still-present
+   row is recorded as failure.
+
+The snapshot is evidence of prior state, not a package archive; removal is not
+reversible through `pkgstate enable`, and a file batch does not roll back
+earlier removals if a later one fails.
 
 ## Common readback and pass rule
 
@@ -44,36 +53,48 @@ or `pkgstate plan enable ID`. For a proposed batch, use
 UID, complete app mapping and both registry flags, and prints one stable line
 per ID beginning `plan ID apps=CSV state=STATE decision=ready|REFUSE
 reason=TOKEN`. A ready line includes the exact proposed `pkgcmd` arguments.
-For these system apps, the state of record is global `app_disable`: the
-removal is `pkgcmd -u -n PKG --global` and works for `wgt` only (tpk/rpm
-return `-4`); the proposed flag write is `pkgcmd -D -t app -n APP --global` (or `-A` to enable), and
-the plan prints `scope=global`. The per-user flag remains a conflict check,
-not a write scope.
-For a package with two to four app IDs, the plan lists all IDs in `apps=` and
-the ordered global `pkgcmd` sequence on one line. Every app must be enabled,
-valid and free of a per-user/global conflict for a disable plan (disabled for
-an enable plan); one unready app refuses the whole package. Five or more app
-IDs refuse with `reason=too_many`. A multi-app action checks every app before
-its first write, writes in ascending app-ID order, and reads back each write.
-On failure it reverses changed apps in descending order and reports
-`rollback=restored` or `rollback=unconfirmed` with the restored app IDs. A
-multi-app package remains a separate trial requiring the live feature and
-recovery gates in the [ladder](debloat-plan-2026-11-05.md); an offline ready
-plan does not admit it automatically.
-For an actual `disable|enable --file IDS.txt` action, the file is one transaction:
-the helper preflights every resolved app before writing, applies the lines in
-file order, reads back each app, and reverses changed apps in reverse order if
-one fails. The report lists confirmed restored app IDs while the command exits
-with the original failure code. COSS and calendar each have separate package
-IDs for their dotted sibling apps; name both package IDs on separate lines in
-an explicitly reviewed file batch. They are not one multi-app package. A
-successful offline plan alone does not authorize a live batch.
-`--file` accepts at most 65536 bytes and 32 nonempty IDs; any refusal suppresses
-the entire ready sequence. A refusal or unknown state exits nonzero. A plan
-does not call `pkgcmd`, append the log, change a registry, or act on a unit.
-Its `unit` and `unit_active`/`unit_pid`/`unit_load` fields are inspection hints
-with `unit_proof=unproven`; they do not establish process ownership or a safe
-disable. Recheck all live gates immediately before the actual action.
+
+For these system apps, the state of record is global `app_disable`:
+
+- The removal is `pkgcmd -u -n PKG --global` and works for `wgt` only (tpk/rpm
+  return `-4`).
+- The proposed flag write is `pkgcmd -D -t app -n APP --global` (or `-A` to
+  enable), and the plan prints `scope=global`.
+- The per-user flag remains a conflict check, not a write scope.
+
+A package with two to four app IDs:
+
+- The plan lists all IDs in `apps=` and the ordered global `pkgcmd` sequence on
+  one line.
+- Every app must be enabled, valid and free of a per-user/global conflict for a
+  disable plan (disabled for an enable plan); one unready app refuses the whole
+  package.
+- Five or more app IDs refuse with `reason=too_many`.
+- A multi-app action checks every app before its first write, writes in
+  ascending app-ID order, and reads back each write. On failure it reverses
+  changed apps in descending order and reports `rollback=restored` or
+  `rollback=unconfirmed` with the restored app IDs.
+- A multi-app package remains a separate trial requiring the live feature and
+  recovery gates in the [ladder](debloat-plan-2026-11-05.md); an offline ready
+  plan does not admit it automatically.
+
+For an actual `disable|enable --file IDS.txt` action, the file is one
+transaction: the helper preflights every resolved app before writing, applies
+the lines in file order, reads back each app, and reverses changed apps in
+reverse order if one fails. The report lists confirmed restored app IDs while
+the command exits with the original failure code. COSS and calendar each have
+separate package IDs for their dotted sibling apps; name both package IDs on
+separate lines in an explicitly reviewed file batch. They are not one
+multi-app package. A successful offline plan alone does not authorize a live
+batch.
+
+`--file` accepts at most 65536 bytes and 32 nonempty IDs; any refusal
+suppresses the entire ready sequence. A refusal or unknown state exits nonzero.
+
+A plan does not call `pkgcmd`, append the log, change a registry, or act on a
+unit. Its `unit` and `unit_active`/`unit_pid`/`unit_load` fields are inspection
+hints with `unit_proof=unproven`; they do not establish process ownership or a
+safe disable. Recheck all live gates immediately before the actual action.
 
 Use the staged scripts by **content**, as required by this TV's UEP behavior.
 Set `PKG`, `QUICK`, and `HOSTSFILTER` to their actual staged script paths before
@@ -91,18 +112,23 @@ unit_state() {
 }
 ```
 
-For every package row, first run `quickstate --ids GROUP | wc -l` (expected
-**1**) and confirm that `quickstate --ids GROUP` prints exactly the ID in the
-row. Before **and** after the action, run `package_count ID` (expected **1**:
-still registered), `pkgstate list`, and `unit_state UNIT` (expected one loaded
-unit with the same fragment and command). Save the complete outputs, not just
-the counts. Inspect the unit's `MainPID` and the relevant process list; no
-process alone is insufficient. `pkgstate list` reflects recorded actions, and
-`pkgcmd -l` proves presence only; neither proves that the unit stopped.
-Confirm the package was enabled before changing it using the live registry or
-another independent state readback; if its prior state cannot be established,
-defer the group. An already stopped unit cannot show a stop caused by this
-action; record that baseline and defer the positive claim.
+For every package row:
+
+- First run `quickstate --ids GROUP | wc -l` (expected **1**) and confirm that
+  `quickstate --ids GROUP` prints exactly the ID in the row.
+- Before **and** after the action, run `package_count ID` (expected **1**:
+  still registered), `pkgstate list`, and `unit_state UNIT` (expected one
+  loaded unit with the same fragment and command). Save the complete outputs,
+  not just the counts.
+- Inspect the unit's `MainPID` and the relevant process list; process absence alone
+  is insufficient.
+- `pkgstate list` reflects recorded actions, and `pkgcmd -l` proves presence
+  only; neither proves that the unit stopped.
+- Confirm the package was enabled before changing it using the live registry or
+  another independent state readback; if its prior state cannot be
+  established, defer the group.
+- An already stopped unit cannot show a stop caused by this action; record that
+  baseline and defer the positive claim.
 
 The default record is `/opt/usr/share/tvroot/pkgstate.jsonl` (or
 `TIZ0WN_PKGSTATE_LOG` if set). Immediately after each `pkgstate` call, read its
@@ -113,32 +139,33 @@ real UTC timestamp; an enable has `"action":"enable"`:
 {"id":"org.tizen.acr-service-app","app_id":"org.tizen.acr-service-app","action":"disable","rc":0,"utc":"YYYY-MM-DDTHH:MM:SSZ"}
 ```
 
-Single-ID records retain that shape. Multi-app and file-batch attempts add `"tx"` (UTC
-`YYYYMMDDTHHMMSSZ` plus shell PID), with one record per app. Compensating
-writes also have `"revert":true`; their `action` remains the requested
-`disable` or `enable`. Review the complete transaction's records and rollback
-report rather than only its last line.
+Single-ID records retain that shape. Multi-app and file-batch attempts add
+`"tx"` (UTC `YYYYMMDDTHHMMSSZ` plus shell PID), with one record per app.
+Compensating writes also have `"revert":true`; their `action` remains the
+requested `disable` or `enable`. Review the complete transaction's records and
+rollback report rather than only its last line.
 
 The **positive check** for a package row is a successful record plus a live
 `inactive`/`dead` unit and `MainPID=0`, with no matching service process after
 checking its command line. If disabling only affects a later launch, observe
 that transition before passing the row. Record pre and post RSS (same process
-and units) only when measurable; leave RAM delta **unmeasured** otherwise.
-Any unexpected unit, process, or readback is a failure and triggers reversal.
+and units) only when measurable; leave RAM delta **unmeasured** otherwise. Any
+unexpected unit, process, or readback is a failure and triggers reversal.
 
 The **negative check for every row** is to operate Home, app store, YouTube
 playback, DRM playback, remote input, and network access. Record a result for
 each, plus the row's feature-specific check. A pass requires **record/action
 + positive evidence + every negative check** together. For settings and DNS,
 the recorded before/after choice or filter state replaces the package JSON
-record. An unchanged `pkgcmd -l` count alone is never a pass. After reversal,
-repeat the same pre-state commands and require equality of ID count, recorded
-package activation state, unit state and process behavior (or the original setting/filter
-state). Where a service was already inactive, compare against that baseline;
-do not invent a RAM saving. The append-only log will have new disable and
-enable lines, so log text itself is not expected to equal its pre-state. If
-enabling does not restart a previously active unit, reboot and repeat the
-comparison before declaring reversal complete.
+record. An unchanged `pkgcmd -l` count alone is never a pass.
+
+After reversal, repeat the same pre-state commands and require equality of ID
+count, recorded package activation state, unit state and process behavior (or
+the original setting/filter state). Where a service was already inactive,
+compare against that baseline; do not invent a RAM saving. The append-only log
+will have new disable and enable lines, so log text itself is not expected to
+equal its pre-state. If enabling does not restart a previously active unit,
+reboot and repeat the comparison before declaring reversal complete.
 
 ## Direct-binary and separate-daemon units
 

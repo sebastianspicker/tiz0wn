@@ -1,15 +1,18 @@
 # Plan: the Home-key menu in the typographic design, over the live picture
 
 Status, **2026-11-08: the Home key can open tiz0wn's band; the remap is reversible and
-was restored after every trial.** The Tizen 6.5 method (stage 3 below) does not exist on
-5.5, but 5.5 routes Home through `tvctx-manager`'s rule database, and two row edits point
-it at our app (see [Findings 2026-11-08](#findings-on-the-tv-2026-11-08-the-app-context-route)).
-A first press opens the band over the live picture. Not solved yet: a second press does not
-close the band, and Back after the band lands in Samsung's band. The TV is back on Samsung's
-Home; nothing stays applied. It builds on
-[the Home-band assessment](home-band-assessment.md) (routes A–C, `homestate`,
-`HomeOperation.dll`), [the launcher feasibility](launcher-feasibility.md) and
-[the UI system](ui-system.md) (the typographic index now used by `home.html`).
+was restored after every trial.** The TV is back on Samsung's Home; nothing stays applied.
+
+- The Tizen 6.5 method (stage 3 below) does not exist on 5.5, but 5.5 routes Home
+  through `tvctx-manager`'s rule database, and two row edits point it at our app (see
+  [Findings 2026-11-08](#findings-on-the-tv-2026-11-08-the-app-context-route)).
+- A first press opens the band over the live picture.
+- Not solved yet: a second press does not close the band, and Back after the band lands
+  in Samsung's band.
+
+This plan builds on [the Home-band assessment](home-band-assessment.md) (routes A–C,
+`homestate`, `HomeOperation.dll`), [the launcher feasibility](launcher-feasibility.md)
+and [the UI system](ui-system.md) (the typographic index now used by `home.html`).
 
 ## Goal
 

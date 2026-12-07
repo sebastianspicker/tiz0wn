@@ -32,17 +32,23 @@ facts are the read-only collection in `/tmp/boot-audit/evidence.md`.
 ## Decision
 
 **Write the per-user `app_onboot` row for `tiz0wnprob.Service` and keep
-`app_launcher -s` as fallback.** The first pass below could not find the
-reader; the follow-up section finds it in `libamd` (`is_onboot`, 1 s service
-poller). Do not change any other row. The supplied manager binary has no visible
-boot-app row enumerator or SQL. Its `webapp` test belongs to a named boot job,
-not a scan of `package_app_info`. The collected live invocation of
-`app_launcher -s` returned a PID with the service's `app_exec` path, but the
-first boot worker timed out at its own readiness check before invoking the
-launcher. The worker's monotonic deadline correction is T-73; a cold-boot app
-start after that correction remains unobserved. **[proven by disassembly for
-the manager and launcher; collected runtime fact for the explicit invocation;
-inferred decision]**
+`app_launcher -s` as fallback.** Do not change any other row. The first pass
+below could not find the reader; the follow-up section finds it in `libamd`
+(`is_onboot`, 1 s service poller).
+
+Evidence from the first pass:
+
+- The supplied manager binary has no visible boot-app row enumerator or SQL.
+  Its `webapp` test belongs to a named boot job, not a scan of
+  `package_app_info`.
+- The collected live invocation of `app_launcher -s` returned a PID with the
+  service's `app_exec` path, but the first boot worker timed out at its own
+  readiness check before invoking the launcher.
+- The worker's monotonic deadline correction is T-73; a cold-boot app start
+  after that correction remains unobserved.
+
+**[proven by disassembly for the manager and launcher; collected runtime fact
+for the explicit invocation; inferred decision]**
 
 The discriminating missing observation is a trace of the actual boot-app
 enumerator on this firmware: its library or executable, SQL/manifest reader,
