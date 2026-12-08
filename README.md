@@ -28,6 +28,10 @@ _Claude was used to polish and proof-read the code and documentation of this rep
   leftover at startup, so a job that reboots the set or kills the agent can no
   longer replay on every boot (crash report by cfloinc in
   [#1](https://github.com/sebastianspicker/tiz0wn/issues/1)).
+- **2026-12-08** — second-operator verification of the TU7020 row: independent
+  cold-boot persistence and root-on-demand evidence, plus the sdbd 2.2.31
+  command-channel findings
+  ([report](docs/tu7020-verification-2026-12-08.md)).
 
 Operating detail: [`docs/current-state-2026-11-04.md`](docs/current-state-2026-11-04.md)
 for root, app route and access paths; the applied debloat state is in
